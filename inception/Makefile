@@ -1,21 +1,24 @@
-DOCKER_COMPOSE = srcs/docker-compose.yml
-DATA_PATH = /home/aylamiri/data
+NAME = inception
+COMPOSE_FILE = srcs/docker-compose.yml
+VOLUMES_PATH = /home/aylamiri/data
 
-all:
-	@mkdir -p $(DATA_PATH)/wordpress
-	@mkdir -p $(DATA_PATH)/mariadb 
-	docker compose -f $(DOCKER_COMPOSE) up --build -d
+all : up
 
-down:
-	docker compose -f $(DOCKER_COMPOSE) down
+up : 
+	@mkdir -p $(VOLUMES_PATH)/mariadb_data
+	@mkdir -p $(VOLUMES_PATH)/wordpress_data
+	@docker compose -f $(COMPOSE_FILE) up --build -d
+	
+down :
+	@docker compose -f $(COMPOSE_FILE) down
 
-clean:
-	docker compose -f $(DOCKER_COMPOSE) down --volumes --remove-orphans
+clean :
+	@docker compose -f $(COMPOSE_FILE) down --volumes
 
-fclean: clean
-	docker system prune -a --volumes -f
-	@sudo rm -rf $(DATA_PATH)/*
+fclean : clean
+	@docker compose -f $(COMPOSE_FILE) down --rmi all
+	@sudo rm -rf $(VOLUMES_PATH)
 
-re: fclean all
+re : fclean all
 
-.PHONY: all down clean fclean re
+.PHONY: all down clean fclean re up

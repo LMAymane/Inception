@@ -1,8 +1,12 @@
 FROM debian:bookworm
 
-RUN apt -qqy update && apt -qqy upgrade && apt -qqy install mariadb-server
+RUN apt-get update && apt-get -y install mariadb-server
 
-COPY conf/mariadb.cnf /etc/mysql/mariadb.conf.d/99-mariadb.cnf
-COPY --chmod=755 tools/mariadb.sh /usr/local/bin/
+RUN mkdir -p /run/mysqld && chown -R mysql:mysql /run/mysqld
 
-ENTRYPOINT [ "mariadb.sh" ]
+RUN sed -i 's/127.0.0.1/0.0.0.0/g' /etc/mysql/mariadb.conf.d/50-server.cnf
+
+COPY tools/mariadb.sh /mariadb.sh 
+RUN chmod +x /mariadb.sh
+
+ENTRYPOINT ["/mariadb.sh"]

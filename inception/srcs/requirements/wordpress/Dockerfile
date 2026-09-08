@@ -1,12 +1,20 @@
 FROM debian:bookworm
 
-WORKDIR /var/www/html
+RUN apt-get update && apt-get install -y \
+    php8.2-fpm \
+    php8.2-mysql \
+    curl
 
-RUN apt -qqy update && apt -qqy upgrade && apt install -qqy php php-fpm php-mysql php-phar && apt remove apache2 -qqy
+RUN sed -i 's|listen = /run/php/php8.2-fpm.sock|listen = 9000|g' /etc/php/8.2/fpm/pool.d/www.conf
 
-ADD https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar /usr/local/bin/wp
-RUN chmod +x /usr/local/bin/wp
+RUN mkdir -p /run/php \
+    && chown -R www-data:www-data /run/php
 
-COPY --chmod=755 tools/wordpress.sh /usr/local/bin/
+RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+    && chmod +x wp-cli.phar \
+    && mv wp-cli.phar /usr/local/bin/wp
 
-ENTRYPOINT [ "wordpress.sh" ]
+COPY tools/wordpress.sh /usr/local/bin/wordpress.sh
+RUN chmod +x /usr/local/bin/wordpress.sh
+
+ENTRYPOINT ["wordpress.sh"]
